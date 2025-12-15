@@ -1,0 +1,37 @@
+bin
+
+# Personal tracking
+steps.md
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+.context
+
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Binary
+*.exe
+.serena*
+
+# Archive directory (documentation, reports)
+archive/
+
+# SQLC Generated Code
+internal/database/db_gen/
+.context
+internal/database/db_gen/internal/database/db_gen/
+
+# Plugin binaries
+plugin_bins/*
+./plugins/windows-winrm/windows-winrm

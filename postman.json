@@ -1,0 +1,774 @@
+{
+	"info": {
+		"name": "NMSlite API",
+		"description": "Complete API collection for NMSlite - Network Monitoring System\n\n## Quick Start:\n1. Select the 'NMSlite Local' environment\n2. Run the Login request to get your JWT token (auto-saved to environment)\n3. All other requests will automatically use the token\n\n## Features:\n- Monitor management (create, update, delete devices)\n- Credential profiles for authentication\n- Discovery profiles and execution\n- Protocol schemas\n- Metrics querying\n- Health checks",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save JWT token to environment",
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.environment.set('jwt_token', jsonData.token);",
+									"    console.log('JWT token saved to environment');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "login"]
+						},
+						"description": "Authenticate and receive JWT token. The token is automatically saved to the environment."
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints for obtaining JWT tokens"
+		},
+		{
+			"name": "Health",
+			"item": [
+				{
+					"name": "Liveness Check",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Liveness probe - checks if the server is running"
+					},
+					"response": []
+				},
+				{
+					"name": "Readiness Check",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/ready",
+							"host": ["{{base_url}}"],
+							"path": ["ready"]
+						},
+						"description": "Readiness probe - checks if dependencies (DB, queue, plugins) are ready"
+					},
+					"response": []
+				}
+			],
+			"description": "Health check endpoints for monitoring service status"
+		},
+		{
+			"name": "Protocols",
+			"item": [
+				{
+					"name": "List Protocols",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/protocols",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "protocols"]
+						},
+						"description": "List all available protocol schemas with their credential requirements"
+					},
+					"response": []
+				}
+			],
+			"description": "Protocol schema endpoints"
+		},
+		{
+			"name": "Credentials",
+			"item": [
+				{
+					"name": "List Credentials",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/credentials",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "credentials"]
+						},
+						"description": "List all credential profiles"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Credential Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save created credential ID",
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.environment.set('credential_id', jsonData.id);",
+									"    console.log('Credential ID saved:', jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Windows Admin Credentials\",\n  \"description\": \"Administrator credentials for Windows servers\",\n  \"protocol\": \"windows-winrm\",\n  \"credential_data\": {\n    \"username\": \"Administrator\",\n    \"password\": \"P@ssw0rd123\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/credentials",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "credentials"]
+						},
+						"description": "Create a new credential profile with encrypted storage"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Credential",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/credentials/{{credential_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "credentials", "{{credential_id}}"]
+						},
+						"description": "Get a specific credential profile by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Credential",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Windows Admin Credentials - Updated\",\n  \"description\": \"Updated administrator credentials for Windows servers\",\n  \"protocol\": \"windows-winrm\",\n  \"credential_data\": {\n    \"username\": \"Administrator\",\n    \"password\": \"NewP@ssw0rd456\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/credentials/{{credential_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "credentials", "{{credential_id}}"]
+						},
+						"description": "Update an existing credential profile"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Credential",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/credentials/{{credential_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "credentials", "{{credential_id}}"]
+						},
+						"description": "Delete a credential profile"
+					},
+					"response": []
+				}
+			],
+			"description": "Credential profile management endpoints"
+		},
+		{
+			"name": "Discovery",
+			"item": [
+				{
+					"name": "List Discovery Profiles",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/discoveries",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "discoveries"]
+						},
+						"description": "List all discovery profiles"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Discovery Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save discovery profile ID",
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.environment.set('discovery_id', jsonData.id);",
+									"    console.log('Discovery profile ID saved:', jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Corporate Network Discovery\",\n  \"target_value\": \"192.168.1.0/24\",\n  \"ports\": [22, 80, 443, 3389, 5985],\n  \"port_scan_timeout_ms\": 2000,\n  \"credential_profile_ids\": [\"{{credential_id}}\"],\n  \"auto_provision\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/discoveries",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "discoveries"]
+						},
+						"description": "Create a new discovery profile for network scanning"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Discovery Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/discoveries/{{discovery_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "discoveries", "{{discovery_id}}"]
+						},
+						"description": "Get a specific discovery profile by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Discovery Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Corporate Network Discovery - Updated\",\n  \"target_value\": \"192.168.1.0/24\",\n  \"ports\": [22, 80, 443, 3389, 5985, 8080],\n  \"port_scan_timeout_ms\": 3000,\n  \"credential_profile_ids\": [\"{{credential_id}}\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/discoveries/{{discovery_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "discoveries", "{{discovery_id}}"]
+						},
+						"description": "Update an existing discovery profile"
+					},
+					"response": []
+				},
+				{
+					"name": "Run Discovery",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/discoveries/{{discovery_id}}/run",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "discoveries", "{{discovery_id}}", "run"]
+						},
+						"description": "Trigger a discovery scan (returns 202 Accepted, runs asynchronously)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Discovery Results",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/discoveries/{{discovery_id}}/results",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "discoveries", "{{discovery_id}}", "results"]
+						},
+						"description": "Get discovered devices from a discovery profile"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Discovery Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/discoveries/{{discovery_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "discoveries", "{{discovery_id}}"]
+						},
+						"description": "Delete a discovery profile"
+					},
+					"response": []
+				}
+			],
+			"description": "Discovery profile and network scanning endpoints"
+		},
+		{
+			"name": "Monitors",
+			"item": [
+				{
+					"name": "List Monitors",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/monitors",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "monitors"]
+						},
+						"description": "List all monitors (devices)"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Monitor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Auto-save monitor ID",
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.environment.set('monitor_id', jsonData.id);",
+									"    console.log('Monitor ID saved:', jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"display_name\": \"Windows Server 2019\",\n  \"hostname\": \"win-server-01\",\n  \"ip_address\": \"192.168.1.100\",\n  \"plugin_id\": \"windows-winrm\",\n  \"credential_profile_id\": \"{{credential_id}}\",\n  \"discovery_profile_id\": \"{{discovery_id}}\",\n  \"polling_interval_seconds\": 60,\n  \"port\": 5985\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/monitors",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "monitors"]
+						},
+						"description": "Manually create a new monitor (device) without discovery"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Monitor",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/monitors/{{monitor_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "monitors", "{{monitor_id}}"]
+						},
+						"description": "Get a specific monitor by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Monitor",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"display_name\": \"Windows Server 2019 - Updated\",\n  \"polling_interval_seconds\": 300,\n  \"status\": \"active\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/monitors/{{monitor_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "monitors", "{{monitor_id}}"]
+						},
+						"description": "Update a monitor (partial update with PATCH)"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Monitor",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/monitors/{{monitor_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "monitors", "{{monitor_id}}"]
+						},
+						"description": "Delete a monitor (soft delete)"
+					},
+					"response": []
+				},
+				{
+					"name": "Restore Monitor",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/monitors/{{monitor_id}}/restore",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "monitors", "{{monitor_id}}", "restore"]
+						},
+						"description": "Restore a soft-deleted monitor (NOT YET IMPLEMENTED)"
+					},
+					"response": []
+				}
+			],
+			"description": "Monitor (device) management endpoints"
+		},
+		{
+			"name": "Metrics",
+			"item": [
+				{
+					"name": "Query Metrics (Batch)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"device_ids\": [\"{{monitor_id}}\"],\n  \"start_time\": \"2024-01-01T00:00:00Z\",\n  \"end_time\": \"2024-12-31T23:59:59Z\",\n  \"limit\": 100\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/metrics/query",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "metrics", "query"]
+						},
+						"description": "Query metrics for multiple devices (batch query)"
+					},
+					"response": []
+				}
+			],
+			"description": "Metrics query endpoints for retrieving device performance data"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"// Runs before every request"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"// Runs after every request"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "admin_username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "credential_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "discovery_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "monitor_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
